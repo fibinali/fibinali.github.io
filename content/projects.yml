@@ -167,8 +167,8 @@
       alt: Aigosys (Dark Mode) - Course List Page
 
 - name: Where Money Goes
-  tagline: A cross-platform personal finance & expense manager built with Flutter, Clean Architecture, BLoC, and Firebase.
-  description: Personal finance and expense management mobile application engineered with Flutter and Firebase. Features Clean Architecture, flutter_bloc unidirectional state management, declarative go_router navigation, fl_chart analytics visualizations, and real-time Cloud Firestore cloud sync.
+  tagline: A cross-platform personal finance & expense manager built with Flutter, Feature-First Clean Architecture, BLoC, and Firebase.
+  description: Personal finance and expense management mobile application engineered with Flutter and Firebase. Features feature-first Clean Architecture, flutter_bloc state management, multi-account tracking with archiving, interactive fl_chart analytics, biometric/PIN app lock, and Android home screen widgets.
   tech:
     - Flutter
     - Dart
@@ -176,9 +176,10 @@
     - BLoC
     - Firebase Auth
     - Cloud Firestore
-    - go_router
     - get_it
     - fl_chart
+    - local_auth
+    - home_widget
   filters:
     - flutter
   status: Completed
@@ -187,69 +188,75 @@
   featured: false
   preview:
     - "$ where-money-goes --status"
-    - "Flutter SDK ^3.12.2 · Clean Architecture"
-    - "State: flutter_bloc (^9.1.1) + equatable (^2.0.7)"
-    - "Routing: go_router (^16.1.0) · DI: get_it (^8.2.0)"
-    - "Backend: Cloud Firestore · Charts: fl_chart"
+    - "Flutter · Feature-First Clean Architecture (data -> domain -> presentation)"
+    - "State: flutter_bloc (Auth, Account, Transaction, Dashboard, Settings)"
+    - "DI: get_it · Backend: Firebase Auth & Cloud Firestore"
+    - "Native: local_auth App Lock · home_widget · quick_actions"
   highlights:
-    - "Strict Clean Architecture layer decoupling across presentation, domain, and data layers"
-    - "Unidirectional data flow (UDF) powered by flutter_bloc with Equatable value equality"
-    - "Declarative routing with go_router including authentication redirects and nested shell navigation"
-    - "Decoupled dependency injection utilizing get_it service locator with singletons and factories"
-    - "Real-time multi-device cloud synchronization with Cloud Firestore snapshot listeners"
-    - "Interactive expense and cash flow data visualizations powered by fl_chart (pie and trend charts)"
-    - "Strict server-side Cloud Firestore security rules enforcing complete user-level data isolation"
+    - "Feature-first Clean Architecture across Auth, Setup, Dashboard, Transactions, Accounts, Statistics, and Settings"
+    - "Atomic Firestore transactions for expense, income, and transfer flows with balance reversion on delete"
+    - "Account archiving (isArchived) to hide closed accounts while preserving historical transactions and analytics"
+    - "Interactive fl_chart visualizations (Trend Bar, Category Pie, Net Cash Flow & Savings) with shimmer loading"
+    - "Biometric & device PIN App Lock via local_auth with launch and background-resume locking"
+    - "Android Home Screen Widget (home_widget) showing live Today's Spend with 1-tap + Add Expense deep link"
+    - "Full account deletion flow with password re-authentication, animated progress, and Firestore cleanup"
   screenshots:
-    # Light Mode Screens
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-17-58-97_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Welcome & Splash
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-18-18-46_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Authentication & Sign In
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-18-25-38_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Sign Up Screen
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-18-35-21_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Setup & Preferences
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-18-41-88_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Account Verification
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-18-47-94_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Dashboard Overview
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-18-53-45_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Income & Expense Summary
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-19-09-30_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Transactions List
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-19-15-74_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Transaction Details
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-19-22-28_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Add New Expense
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-19-33-07_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Category Picker
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-19-47-91_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Financial Analytics
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-19-55-33_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Category Breakdown Chart
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-20-17-25_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Monthly Trends Graph
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-20-24-75_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Budget Settings
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-20-34-57_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Budget Progress & Alerts
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-20-44-19_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - User Profile
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-20-55-52_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Security & Preferences
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-21-04-86_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes - Currency & Export
+    # Light Mode & Core Flows
+    - src: assets/img/projects/where_money_goes/splash.webp
+      alt: Where Money Goes - Splash Screen
+    - src: assets/img/projects/where_money_goes/login.webp
+      alt: Where Money Goes - Login
+    - src: assets/img/projects/where_money_goes/register.webp
+      alt: Where Money Goes - Register
+    - src: assets/img/projects/where_money_goes/forgot password.webp
+      alt: Where Money Goes - Forgot Password
+    - src: assets/img/projects/where_money_goes/account setup.webp
+      alt: Where Money Goes - Initial Account Setup
+    - src: assets/img/projects/where_money_goes/home.webp
+      alt: Where Money Goes - Dashboard Home
+    - src: assets/img/projects/where_money_goes/accounts.webp
+      alt: Where Money Goes - Accounts
+    - src: assets/img/projects/where_money_goes/add account.webp
+      alt: Where Money Goes - Add Account
+    - src: assets/img/projects/where_money_goes/account detail.webp
+      alt: Where Money Goes - Account Detail
+    - src: assets/img/projects/where_money_goes/add expense.webp
+      alt: Where Money Goes - Add Expense
+    - src: assets/img/projects/where_money_goes/add income.webp
+      alt: Where Money Goes - Add Income
+    - src: assets/img/projects/where_money_goes/transfer.webp
+      alt: Where Money Goes - Transfer
+    - src: assets/img/projects/where_money_goes/activity.webp
+      alt: Where Money Goes - Activity History
+    - src: assets/img/projects/where_money_goes/activity with filter.webp
+      alt: Where Money Goes - Activity with Filter
+    - src: assets/img/projects/where_money_goes/expense detail.webp
+      alt: Where Money Goes - Expense Detail
+    - src: assets/img/projects/where_money_goes/income detail.webp
+      alt: Where Money Goes - Income Detail
+    - src: assets/img/projects/where_money_goes/statitics.webp
+      alt: Where Money Goes - Statistics & Analytics
+    - src: assets/img/projects/where_money_goes/statitics 2.webp
+      alt: Where Money Goes - Category & Cash Flow Charts
+    - src: assets/img/projects/where_money_goes/settings.webp
+      alt: Where Money Goes - Settings
+    - src: assets/img/projects/where_money_goes/delete account progress.webp
+      alt: Where Money Goes - Delete Account Progress
+    - src: assets/img/projects/where_money_goes/delete account success.webp
+      alt: Where Money Goes - Delete Account Success
+    - src: assets/img/projects/where_money_goes/no internet.webp
+      alt: Where Money Goes - No Internet Screen
     # Dark Mode Screens
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-21-26-68_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes (Dark Mode) - Dashboard
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-21-30-64_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes (Dark Mode) - Analytics
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-21-34-55_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes (Dark Mode) - Transactions List
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-21-39-26_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes (Dark Mode) - Add Expense
-    - src: assets/img/projects/where_money_goes/Screenshot_2026-11-10-20-21-49-14_dbe21d399f61f5461e631befc6abbedc.webp
-      alt: Where Money Goes (Dark Mode) - Profile & Settings
+    - src: assets/img/projects/where_money_goes/home-dark.webp
+      alt: Where Money Goes (Dark Mode) - Dashboard Home
+    - src: assets/img/projects/where_money_goes/account-dark.webp
+      alt: Where Money Goes (Dark Mode) - Accounts
+    - src: assets/img/projects/where_money_goes/activity-dark.webp
+      alt: Where Money Goes (Dark Mode) - Activity History
+    - src: assets/img/projects/where_money_goes/statics dark.webp
+      alt: Where Money Goes (Dark Mode) - Statistics & Analytics
+    - src: assets/img/projects/where_money_goes/setting dark.webp
+      alt: Where Money Goes (Dark Mode) - Settings
 
 - name: Zyli
   tagline: A real-time conversational voice assistant mobile frontend built with Flutter, Clean Architecture, and WebRTC audio streaming.
