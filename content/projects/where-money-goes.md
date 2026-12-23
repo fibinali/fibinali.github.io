@@ -1,120 +1,66 @@
 ## Project Overview
 
-**Where Money Goes** is a cross-platform personal finance mobile application engineered using **Flutter** and **Firebase**. The application provides real-time expense and income tracking, categorized financial analytics, interactive data visualizations, and secure cloud synchronization across Android and iOS.
+**Where Money Goes** (`where_money_goes`) is a cross-platform personal finance mobile application engineered using **Flutter** and **Firebase**. The application provides real-time expense, income, and transfer tracking, multi-account management, interactive financial analytics, biometric/PIN app lock, and native Android integrations.
 
-The project adheres to **Clean Architecture** principles and unidirectional data flow using **flutter_bloc**, guaranteeing a testable, maintainable, and decoupled codebase.
-
----
-
-## Architectural Breakdown: Clean Architecture
-
-To ensure separation of concerns, testability, and maintainability, the project decouples business rules from UI frameworks and platform-specific backend services:
-
-```text
-┌─────────────────────────────────────────────────────────────┐
-│                     PRESENTATION LAYER                      │
-│     screens/ · widgets/ · bloc/ (flutter_bloc + equatable)  │
-│     go_router (declarative routing & auth guards) · fl_chart │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ dispatches events / listens to state
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│                        DOMAIN LAYER                         │
-│       usecases/ · entities/ · repository contracts          │
-│       (Pure Dart business logic, zero UI dependencies)      │
-└──────────────────────────────▲──────────────────────────────┘
-                               │ implemented by
-                               │
-┌─────────────────────────────────────────────────────────────┐
-│                         DATA LAYER                          │
-│   models/ (DTOs) · data_sources/ (Remote & Local)           │
-│   cloud_firestore · firebase_auth · shared_preferences      │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### 1. Presentation Layer (`lib/presentation/`)
-* **Feature-Driven Structure**: Modular screens and widgets for transactions, analytics dashboards, budgeting, and authentication.
-* **BLoC State Consumption**: Built with `BlocBuilder`, `BlocConsumer`, and `BlocListener` to handle reactive UI updates, loading spinners, and snackbar notifications without manual lifecycle management.
-* **Declarative Routing**: Managed via `go_router` with dedicated `ShellRoute` navigation for persistent bottom navigation bars and deep-link parameters.
-
-### 2. Domain & Business Logic Layer (`lib/domain/`)
-* **Unidirectional Data Flow (UDF)**: User interactions trigger immutable `Event` objects; the BLoC processes these events, calls domain use cases, and emits immutable `State` objects.
-* **Equatable Value Equality**: Prevents redundant widget rebuilds by evaluating structural equality across events and states.
-* **Repository Contracts**: Abstract interfaces (`ExpenseRepository`, `UserRepository`, `AnalyticsRepository`) defining data operations independently of any concrete storage engine.
-
-### 3. Data & Infrastructure Layer (`lib/data/`)
-* **Data Sources**: Concrete implementations interfacing with `cloud_firestore` for cloud persistence and `shared_preferences` for offline cached settings.
-* **Data Transfer Objects (DTOs)**: Model classes with JSON serialization and Firestore document snapshot conversion methods.
-* **Repository Implementations**: Coordinates queries, batch operations, real-time Firestore streams, and local fallback caching.
+The project adheres to feature-first **Clean Architecture** (`data` → `domain` → `presentation`) and unidirectional data flow using **flutter_bloc**, guaranteeing a testable, maintainable, and decoupled codebase.
 
 ---
 
-## Tech Stack & Ecosystem
+## 1. Architecture & Tech Stack
 
-| Capability | Package & Technologies | Engineering Role |
-|---|---|---|
-| **Core Framework** | Flutter SDK (Dart `^3.12.2`) | Cross-platform client framework for Android and iOS |
-| **State Management** | `flutter_bloc (^9.1.1)` + `equatable (^2.0.7)` | Predictable, event-driven state transitions with value equality |
-| **Declarative Routing** | `go_router (^16.1.0)` | URL/deep link handling, nested shell routes, and auth redirection |
-| **Dependency Injection** | `get_it (^8.2.0)` | Service locator for decoupled singleton services and factory BLoCs |
-| **Cloud Backend & DB** | `cloud_firestore (^5.6.12)` | Real-time NoSQL database with client snapshot listeners |
-| **User Authentication** | `firebase_auth (^5.7.0)` | Secure credentials handling, token renewal, and auth state streams |
-| **Local Persistence** | `shared_preferences (^2.5.3)` | Device-level preference caching and local flags |
-| **Data Visualization** | `fl_chart (^1.0.0)` | High-performance interactive charts (pie charts, line graphs) |
+- **Pattern:** Feature-first **Clean Architecture** (`data` → `domain` → `presentation`)
+- **State Management:** `flutter_bloc` (`AuthBloc`, `AccountBloc`, `TransactionBloc`, `DashboardBloc`, `SettingsBloc`)
+- **Dependency Injection:** `get_it` (`lib/core/di/injection_container.dart`)
+- **Backend & Storage:**
+  - **Firebase Auth** (`firebase_auth`) for authentication and session management
+  - **Cloud Firestore** (`cloud_firestore`) for user-scoped data (`users/{uid}/accounts`, `transactions`, `categories`, `settings`)
+  - **SharedPreferences** (`shared_preferences`) for local preferences (e.g., App Lock toggle, theme)
+- **Charts & UI:** `fl_chart`, `lucide_icons_flutter`, and a custom **Neo** design system (`NeoCard`, `NeoButton`, `NeoTextField`, `NeoToast`, `NeoBottomSheet`, `NeoTransactionTile`)
 
 ---
 
-## Key Features & Capabilities
+## 2. Core Features by Module
 
-1. **Transaction & Cash Flow Tracking**: Real-time logging of expenses and income with category tagging, timestamps, and note attachments.
-2. **Financial Analytics & Visualization**:
-   * **Categorical Breakdown (Pie Chart)**: Visualizes expense distribution across categories (Housing, Food, Entertainment, Utilities, Savings).
-   * **Cash Flow Trends (Line Graph)**: Dynamic weekly, monthly, and yearly expenditure vs. income trend lines powered by `fl_chart`.
-3. **Real-Time Cloud Synchronization**: Instant sync across devices using Cloud Firestore snapshot streams.
-4. **Session Management & Route Guards**: Declarative authentication guards in `go_router` that automatically route unauthenticated users to login/signup.
-5. **Granular Cloud Security**: Firestore security rules ensuring strict user-level isolation where users can only read and write their own financial records.
-6. **Dark & Light Mode Support**: Seamless theme switching optimized for modern OLED mobile screens and battery efficiency.
+### Authentication & Onboarding (`features/auth`, `features/setup`, `features/splash`)
+- **Splash & Routing:** Checks authentication state and initial setup completion.
+- **Login & Register:** Email/password authentication with validation, password visibility toggles (including confirm password), and forgot-password email reset.
+- **Initial Setup (`SetupPage`):** Guides new users to create their starting accounts before entering the main dashboard.
 
----
+### Dashboard (`features/dashboard`)
+- **Overview:** Displays total balance across active accounts, income/expense summary, and recent activity.
+- **Home Widget Sync:** Automatically calculates today's total expenses and updates the Android Home Screen Widget via `home_widget_service.dart`.
 
-## Dependency Injection Strategy (`get_it`)
+### Transactions & Activity (`features/transactions`)
+- **Create Transactions:** Dedicated flows for **Expense**, **Income**, and **Transfer** (between accounts).
+- **Transaction Details:** View full details, **Edit**, **Adjust Amount (`+/-`)**, or **Delete** (atomically reverting balances on existing accounts with all Firestore reads executed before writes).
+- **Activity History:** Grouped by date with `NeoTransactionTile` showing account names (or `From → To` for transfers), server-side filtering (type, date range, category), and pagination (`Load More`).
 
-To ensure clean decoupling and painless unit testing, `get_it` acts as the central service locator:
+### Accounts (`features/accounts`)
+- **Account Management:** Create, edit, and view accounts (`bank`, `cash`, `other`) with initial & current balance tracking.
+- **Archive / Unarchive:** Closed bank accounts can be archived (`isArchived: true`) instead of deleted—hiding them from active pickers while preserving all historical transactions, transfers, and analytics.
 
-* **Lazy Singletons**: Used for external SDK instances and global infrastructure services (`FirebaseAuth`, `FirebaseFirestore`, `SharedPreferences`).
-* **Factory Registration**: Instantiates fresh BLoC instances tied to the lifecycle of individual screens and navigation scopes.
+### Statistics & Analytics (`features/statistics`)
+- **Interactive Charts:**
+  - **Trend Bar Chart:** Touch/hold bars to view values cleanly without a background box.
+  - **Category Pie Chart:** Hold any slice to highlight and inspect its amount and percentage.
+  - **Net Cash Flow & Savings Charts** with shimmer loading states.
 
-```dart
-final sl = GetIt.instance;
-
-void setupLocator() {
-  // External Services
-  sl.registerLazySingleton(() => FirebaseAuth.instance);
-  sl.registerLazySingleton(() => FirebaseFirestore.instance);
-
-  // Repositories
-  sl.registerLazySingleton<ExpenseRepository>(
-    () => ExpenseRepositoryImpl(firestore: sl()),
-  );
-
-  // BLoCs
-  sl.registerFactory(() => ExpenseBloc(repository: sl()));
-}
-```
+### Settings & Account Deletion (`features/settings`)
+- **Modern Settings UI:** `SettingsHeroProfile`, theme selector (`System`, `Light`, `Dark`), currency selector, category manager, password reset, separated **Sign Out** button, and **Delete Account** action.
+- **Account Deletion Flow:**
+  1. Prompts for password re-authentication (`_showReauthDeleteSheet`).
+  2. Navigates to `account_deletion_progress_page.dart` with custom animated `CustomPainter` status icons.
+  3. Cleans up Firestore data (`transactions`, `accounts`, `categories`, `settings`, `users/{uid}`) and deletes the Firebase Auth user.
+  4. Displays **Go to Login** on completion (or **Go Back** on failure).
 
 ---
 
-## Backend Security & Firestore Rules
+## 3. Security, Privacy & Platform Integrations
 
-User financial records are protected using strict server-side Firestore authorization rules, preventing unauthorized cross-user access:
-
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-  }
-}
-```
+| Feature | Implementation | Key Files |
+| :--- | :--- | :--- |
+| **Biometric / PIN App Lock** | `local_auth` with fingerprint, Face ID, and device PIN fallback; locks on launch & background resume; custom animated pill switch in Settings | `app_lock_service.dart`, `app_lock_gate.dart`, `MainActivity.kt` |
+| **Android Home Screen Widget** | `home_widget` displaying live **Today's Spend** + 1-tap **+ Add** Expense deep link | `SpendWidgetProvider.kt`, `spend_widget.xml` |
+| **App Icon Quick Action** | `quick_actions` long-press **Add Expense** shortcut | `menu_screen.dart` |
+| **Error Sanitization** | User-friendly `ServerException` & `AuthException` messages (no raw Firebase/Firestore errors leaked) | `firestore_account_datasource.dart`, `firestore_transaction_datasource.dart` |
+| **Connectivity Handling** | Pre-request internet checks with dedicated `NoInternetScreen` | `connectivity_helper.dart` |
